@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Сборщик канонов с Азбуки Веры</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Локальный сайт для чтения</p>
+          <h1>Сборщик канонов по ссылкам с Азбуки Веры</h1>
+          <p class="lead">
+            Вставьте несколько ссылок вида
+            <code>https://azbyka.ru/molitvoslov/kanon-...html</code>, укажите,
+            сколько тропарей брать из каждого канона, и сайт соберет общий текст.
+          </p>
+          <div class="notice">
+            Для работы нужен интернет: сайт читает текст канонов через открытый
+            JSON API Азбуки Веры прямо в браузере.
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <h2>Как это работает</h2>
+          <ol>
+            <li>Добавляете несколько ссылок на каноны из раздела Молитвослова.</li>
+            <li>Для каждой ссылки задаете число тропарей на песнь.</li>
+            <li>При необходимости задаете исключения по песням, например `3=2, 6=1`.</li>
+            <li>Нажимаете «Собрать канон» и получаете единый текст для чтения.</li>
+          </ol>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel composer-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Шаг 1</p>
+              <h2>Ссылки на каноны</h2>
+            </div>
+            <button id="add-source" class="primary-button" type="button">Добавить ссылку</button>
+          </div>
+
+          <p class="supporting">
+            Поддерживаются прямые ссылки на страницы канонов в
+            <code>azbyka.ru/molitvoslov</code>, например
+            <code>kanon-prepodobnomu-serafimu-sarovskomu.html</code>.
+          </p>
+
+          <div id="source-list" class="source-list"></div>
+
+          <div class="options-grid">
+            <label class="switch">
+              <input id="include-irmos" type="checkbox" checked>
+              <span>Добавлять ирмосы</span>
+            </label>
+            <label class="switch">
+              <input id="include-katavasia" type="checkbox" checked>
+              <span>Добавлять катавасии</span>
+            </label>
+            <label class="switch">
+              <input id="show-labels" type="checkbox" checked>
+              <span>Показывать названия канонов</span>
+            </label>
+            <label class="switch">
+              <input id="repeat-refrains" type="checkbox">
+              <span>Повторять припев перед тропарями</span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Ирмосы брать из</span>
+            <select id="irmos-source"></select>
+          </label>
+
+          <div class="action-row">
+            <button id="generate-output" class="primary-button" type="button">Собрать канон</button>
+            <button id="fill-example" class="ghost-button" type="button">Подставить пример</button>
+            <button id="clear-cache" class="ghost-button" type="button">Очистить кеш</button>
+          </div>
+
+          <p id="global-status" class="supporting"></p>
+        </section>
+
+        <section class="panel preview-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Шаг 2</p>
+              <h2>Итоговый текст</h2>
+            </div>
+            <div class="action-row compact">
+              <button id="copy-output" class="ghost-button" type="button">Копировать</button>
+              <button id="download-output" class="ghost-button" type="button">Скачать .txt</button>
+            </div>
+          </div>
+
+          <textarea id="output" class="output-text" readonly></textarea>
+          <p id="output-meta" class="supporting"></p>
+        </section>
+
+        <section class="panel guide-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Подсказки</p>
+              <h2>Что можно настроить</h2>
+            </div>
+          </div>
+
+          <div class="guide-grid">
+            <article class="guide-card">
+              <h3>Число тропарей</h3>
+              <p>
+                Поле «Тропарей» задает число для всех песней этого канона сразу.
+                Если текстов на странице меньше, сайт возьмет сколько есть.
+              </p>
+            </article>
+
+            <article class="guide-card">
+              <h3>Богородичен</h3>
+              <p>
+                У каждого канона можно выбрать один из трех режимов:
+                добавлять всегда, добавлять только если не хватает обычных
+                тропарей, или совсем не добавлять.
+              </p>
+            </article>
+
+            <article class="guide-card">
+              <h3>Переопределения</h3>
+              <p>
+                В поле «По песням» можно указать исключения:
+                <code>1=4, 3=2, 9=1</code>. Это полезно, если одну песнь хотите
+                читать короче или длиннее остальных.
+              </p>
+            </article>
+
+            <article class="guide-card">
+              <h3>Ирмосы</h3>
+              <p>
+                Обычно ирмосы удобно брать из одного основного канона, а тропари
+                добавлять из нескольких. Для этого и нужно поле выбора ирмосов.
+              </p>
+            </article>
+
+            <article class="guide-card">
+              <h3>Кеш ссылок</h3>
+              <p>
+                Уже прочитанные каноны сохраняются в браузере. Если страница канона
+                на Азбуке Веры обновилась, нажмите «Очистить кеш» и соберите заново.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
